@@ -22,6 +22,8 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "action_util.h"
 #include "keycodes.h"
 #include "modifiers.h"
+#include "os_detection.h"
+#include "quantum.h"
 #include QMK_KEYBOARD_H
 
 #ifdef CONSOLE_ENABLE
@@ -58,22 +60,21 @@ void gui_finished(tap_dance_state_t *state, void *user_data);
 void gui_reset(tap_dance_state_t *state, void *user_data);
 
 // Layers enum
-enum { BASE = 0, GAMING, NUM_MOUSE, G_NUMS, SIMBOLS, HYPR, FNK_NPAD, CONTROL };
+enum { BASE = 0, GAMING, NUM_MOUSE, G_NUMS, SIMBOLS, HYPR, FNK_NPAD, CONTROL, WIN };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [BASE] = LAYOUT_split_3x6_3_ex2(
         //-----------------------------------------------------------------------------------------------------------------||
-        KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_F4, KC_VOLU, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC,
+        KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T, XXXXXXX, KC_VOLU, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC,
         //-----------------------------------------------------------------------------------------------------------------||
-        KC_LSFT, KC_A, KC_S, KC_D, KC_F, KC_G, KC_F5, KC_VOLD, KC_H, KC_J, KC_K, KC_L, KC_SCLN, MT(MOD_RSFT, KC_QUOT),
+        KC_LSFT, KC_A, KC_S, KC_D, KC_F, KC_G, KC_MPLY, KC_VOLD, KC_H, KC_J, KC_K, KC_L, KC_SCLN, MT(MOD_RSFT, KC_QUOT),
         //-----------------------------------------------------------------------------------------------------------------||
         KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RCTL, KC_TAB),
         //-----------------------------------------------------------------------------------------------------------------||
         KC_LALT, LT(NUM_MOUSE, KC_SPC), TD(G_MO), TD(G_MO), LT(SIMBOLS, KC_ENT), MO(FNK_NPAD)
         //-----------------------------------------------------------------------------------------------------------------||
         ),
-
     // [GAMING] = LAYOUT_split_3x6_3_ex2(
     //     //-----------------------------------------------------------------------------------------------------------------||
     //     KC_ESC, KC_Q, KC_W, KC_E, KC_R, KC_T, KC_F3, KC_VOLU, KC_Y, KC_U, KC_I, KC_O, KC_P, KC_BSPC,
@@ -102,7 +103,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         _______, MS_BTN2, MS_BTN1, MS_UP, MS_BTN2, MS_WHLU, MS_WHLR, MS_BTN3, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_CAPS, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, MS_BTN1, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD, KC_HOME, KC_PGDN, KC_PGUP, KC_END, KC_DEL, KC_LALT,
+        _______, MS_BTN1, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD, KC_HOME, KC_PGDN, KC_PGUP, KC_END, KC_APP, KC_LALT,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, _______, _______, MS_ACL2, MO(SIMBOLS), MS_ACL0
         //-----------------------------------------------------------------------------------------------------------------||
@@ -139,17 +140,28 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         _______, G(KC_Z), G(KC_S), G(KC_C), G(KC_V), G(KC_B), G(KC_N), G(KC_M), G(KC_COMM), G(KC_DOT), G(KC_SLSH), _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, _______, _______, _______, G(KC_ENT), KC_LALT
+        _______, G(KC_SPC), _______, _______, G(KC_ENT), KC_LALT
+        //-----------------------------------------------------------------------------------------------------------------||
+        ),
+    [WIN] = LAYOUT_split_3x6_3_ex2(
+        //-----------------------------------------------------------------------------------------------------------------||
+        _______, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_F4), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+        //-----------------------------------------------------------------------------------------------------------------||
+        _______, XXXXXXX, XXXXXXX, LCG(KC_D), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_LEFT), G(KC_TAB), XXXXXXX, LCG(KC_RGHT), XXXXXXX, _______,
+        //-----------------------------------------------------------------------------------------------------------------||
+        _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, A(KC_TAB),
+        //-----------------------------------------------------------------------------------------------------------------||
+        _______, G(KC_SPC), _______, _______, LCG(KC_TAB), KC_LALT
         //-----------------------------------------------------------------------------------------------------------------||
         ),
 
     [FNK_NPAD] = LAYOUT_split_3x6_3_ex2(
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, KC_F6, XXXXXXX, KC_NUM, KC_P7, KC_P8, KC_P9, KC_P0, _______,
+        _______, KC_F1, KC_F2, KC_F3, KC_F4, XXXXXXX, XXXXXXX, KC_NUM, KC_PSLS, KC_P7, KC_P8, KC_P9, KC_P0, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F7, KC_F8, KC_F9, KC_F10, KC_F11, KC_F12, XXXXXXX, XXXXXXX, KC_P4, KC_P5, KC_P6, KC_COMM, _______,
+        _______, KC_F5, KC_F6, KC_F7, KC_F8, XXXXXXX, XXXXXXX, XXXXXXX, KC_PMNS, KC_P4, KC_P5, KC_P6, KC_COMM, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, _______, KC_P0, KC_P1, KC_P2, KC_P3, KC_DOT, _______,
+        _______, KC_F9, KC_F10, KC_F11, KC_F12, XXXXXXX, KC_PPLS, KC_P1, KC_P2, KC_P3, KC_PDOT, _______,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, _______, _______, _______, _______, _______
         //-----------------------------------------------------------------------------------------------------------------||
@@ -166,39 +178,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         _______, _______, _______, _______, _______, _______
         //-----------------------------------------------------------------------------------------------------------------||
         )};
-
-#ifdef ENCODER_MAP_ENABLE
-const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
-    [0] =
-        {
-            ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
-            ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
-            ENCODER_CCW_CW(RM_VALD, RM_VALU),
-            ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
-        },
-    [1] =
-        {
-            ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
-            ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
-            ENCODER_CCW_CW(RM_VALD, RM_VALU),
-            ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
-        },
-    [2] =
-        {
-            ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
-            ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
-            ENCODER_CCW_CW(RM_VALD, RM_VALU),
-            ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
-        },
-    [3] =
-        {
-            ENCODER_CCW_CW(KC_VOLD, KC_VOLU),
-            ENCODER_CCW_CW(KC_MPRV, KC_MNXT),
-            ENCODER_CCW_CW(RM_VALD, RM_VALU),
-            ENCODER_CCW_CW(KC_RGHT, KC_LEFT),
-        },
-};
-#endif
 
 // ================================= State indicator
 bool is_a_valid_led(uint8_t led_index, uint8_t led_min, uint8_t led_max) {
@@ -316,6 +295,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     return true;
 }
+// OS_DETECTION
+// enum {
+//     OS_UNSURE,
+//     OS_LINUX,
+//     OS_WINDOWS,
+//     OS_MACOS,
+//     OS_IOS,
+// } os_variant_t;
 
 // ================================= Tap dance
 
@@ -378,16 +365,29 @@ td_state_t cur_dance(tap_dance_state_t *state) {
 
 static td_tap_t gui_tap_state = {.is_press_action = true, .state = TD_NONE};
 
+// Tapdance send key
 void gui_finished(tap_dance_state_t *state, void *user_data) {
     gui_tap_state.state = cur_dance(state);
     switch (gui_tap_state.state) {
         case TD_SINGLE_TAP:
-            tap_code(KC_LGUI);
+            switch (detected_host_os()) {
+                case OS_WINDOWS:
+                    tap_code16(A(KC_SPACE));
+                default:
+                    tap_code(KC_LGUI);
+                    break;
+            }
             break;
         case TD_SINGLE_HOLD:
-            debug("Enable HYPR");
-            layer_on(HYPR);
-            // register_mods(MOD_LGUI);
+            switch (detected_host_os()) {
+                case OS_WINDOWS:
+                    debug("Enable WIN");
+                    layer_on(WIN);
+                default:
+                    debug("Enable HYPR");
+                    layer_on(HYPR);
+                    break;
+            }
             break;
         case TD_DOUBLE_TAP:
             swap_hands_toggle();
@@ -402,14 +402,21 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
     }
 }
 
+// Tapdance reset key
 void gui_reset(tap_dance_state_t *state, void *user_data) {
     switch (gui_tap_state.state) {
         case TD_SINGLE_TAP:
             break;
         case TD_SINGLE_HOLD:
-            debug("RESETING Hypr");
-            layer_off(HYPR);
-            // unregister_mods(MOD_LGUI);
+            switch (detected_host_os()) {
+                case OS_WINDOWS:
+                    debug("Reset WIN");
+                    layer_off(WIN);
+                default:
+                    debug("Reset HYPR");
+                    layer_off(HYPR);
+                    break;
+            }
             break;
         case TD_DOUBLE_TAP:
             break;
