@@ -145,11 +145,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         ),
     [WIN] = LAYOUT_split_3x6_3_ex2(
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_F4), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+        _______, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_F4), LCG(KC_T), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, XXXXXXX, XXXXXXX, LCG(KC_D), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_LEFT), G(KC_TAB), XXXXXXX, LCG(KC_RGHT), XXXXXXX, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, A(KC_TAB),
+        _______, XXXXXXX, LSG(KC_S), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, A(KC_TAB),
         //-----------------------------------------------------------------------------------------------------------------||
         _______, G(KC_SPC), _______, _______, LCG(KC_TAB), KC_LALT
         //-----------------------------------------------------------------------------------------------------------------||
@@ -373,6 +373,7 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
             switch (detected_host_os()) {
                 case OS_WINDOWS:
                     tap_code16(A(KC_SPACE));
+                    break;
                 default:
                     tap_code(KC_LGUI);
                     break;
@@ -383,6 +384,7 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
                 case OS_WINDOWS:
                     debug("Enable WIN");
                     layer_on(WIN);
+                    break;
                 default:
                     debug("Enable HYPR");
                     layer_on(HYPR);
@@ -397,6 +399,7 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
             break;
         case TD_TRIPLE_HOLD:
             layer_on(FNK_NPAD);
+            break;
         default:
             break;
     }
@@ -412,6 +415,7 @@ void gui_reset(tap_dance_state_t *state, void *user_data) {
                 case OS_WINDOWS:
                     debug("Reset WIN");
                     layer_off(WIN);
+                    break;
                 default:
                     debug("Reset HYPR");
                     layer_off(HYPR);
@@ -425,6 +429,7 @@ void gui_reset(tap_dance_state_t *state, void *user_data) {
             break;
         case TD_TRIPLE_HOLD:
             layer_off(FNK_NPAD);
+            break;
         default:
             break;
     }
