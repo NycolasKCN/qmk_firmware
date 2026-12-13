@@ -24,6 +24,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include "modifiers.h"
 #include "os_detection.h"
 #include "quantum.h"
+#include "quantum_keycodes.h"
 #include QMK_KEYBOARD_H
 
 #ifdef CONSOLE_ENABLE
@@ -31,6 +32,9 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #else
 #    define debug(str)
 #endif
+
+// Layers enum
+enum { BASE = 0, GAMING, NUM_MOUSE, G_NUMS, SIMBOLS, HYPR, FNK_NPAD, CONTROL, WIN };
 
 typedef enum {
     TD_NONE,
@@ -49,18 +53,21 @@ typedef struct {
     td_state_t state;
 } td_tap_t;
 
+typedef struct {
+    td_state_t state;
+    uint8_t    triple_hold_layer;
+} gui_td_t;
+
 // Tap dance enums
 enum {
-    G_MO,
+    G_MO_L,
+    G_MO_R,
 };
 
 td_state_t cur_dance(tap_dance_state_t *state);
 
 void gui_finished(tap_dance_state_t *state, void *user_data);
 void gui_reset(tap_dance_state_t *state, void *user_data);
-
-// Layers enum
-enum { BASE = 0, GAMING, NUM_MOUSE, G_NUMS, SIMBOLS, HYPR, FNK_NPAD, CONTROL, WIN };
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
@@ -72,7 +79,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         KC_LCTL, KC_Z, KC_X, KC_C, KC_V, KC_B, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, MT(MOD_RCTL, KC_TAB),
         //-----------------------------------------------------------------------------------------------------------------||
-        KC_LALT, LT(NUM_MOUSE, KC_SPC), TD(G_MO), TD(G_MO), LT(SIMBOLS, KC_ENT), MO(FNK_NPAD)
+        KC_LALT, LT(NUM_MOUSE, KC_SPC), TD(G_MO_L), TD(G_MO_R), LT(SIMBOLS, KC_ENT), MO(FNK_NPAD)
         //-----------------------------------------------------------------------------------------------------------------||
         ),
     // [GAMING] = LAYOUT_split_3x6_3_ex2(
@@ -94,18 +101,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         KC_LCTL, KC_B, KC_Z, KC_X, KC_C, KC_V, KC_N, KC_M, KC_COMM, KC_DOT, KC_SLSH, KC_TAB,
         //-----------------------------------------------------------------------------------------------------------------||
-        KC_LALT, KC_SPC, MO(G_NUMS), TD(G_MO), LT(SIMBOLS, KC_ENT), MO(FNK_NPAD)
+        KC_LALT, KC_SPC, MO(G_NUMS), TD(G_MO_R), LT(SIMBOLS, KC_ENT), MO(FNK_NPAD)
         //-----------------------------------------------------------------------------------------------------------------||
         ),
     [NUM_MOUSE] = LAYOUT_split_3x6_3_ex2(
         //-----------------------------------------------------------------------------------------------------------------||
         _______, KC_1, KC_2, KC_3, KC_4, KC_5, MS_WHLL, MS_WHLU, KC_6, KC_7, KC_8, KC_9, KC_0, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, MS_BTN2, MS_BTN1, MS_UP, MS_BTN2, MS_WHLU, MS_WHLR, MS_BTN3, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_CAPS, _______,
+        _______, MS_BTN2, MS_BTN4, MS_UP, MS_BTN5, MS_WHLU, MS_WHLR, MS_BTN3, KC_LEFT, KC_DOWN, KC_UP, KC_RGHT, KC_CAPS, _______,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, MS_BTN1, MS_LEFT, MS_DOWN, MS_RGHT, MS_WHLD, KC_HOME, KC_PGDN, KC_PGUP, KC_END, KC_APP, KC_LALT,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, _______, _______, MS_ACL2, MO(SIMBOLS), MS_ACL0
+        _______, _______, _______, MS_BTN1, MO(SIMBOLS), MS_BTN2
         //-----------------------------------------------------------------------------------------------------------------||
         ),
     [G_NUMS] = LAYOUT_split_3x6_3_ex2(
@@ -124,9 +131,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         S(KC_GRV), S(KC_1), S(KC_2), S(KC_3), S(KC_4), S(KC_5), _______, _______, S(KC_6), S(KC_7), S(KC_8), S(KC_9), S(KC_0), _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F1, KC_F2, KC_F3, KC_F4, KC_F5, _______, _______, KC_EQL, KC_MINS, S(KC_BSLS), KC_LBRC, KC_RBRC, KC_GRV,
+        _______, KC_MPRV, KC_MPLY, KC_MNXT, KC_MSTP, KC_MUTE, _______, _______, KC_EQL, KC_MINS, S(KC_BSLS), KC_LBRC, KC_RBRC, KC_GRV,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, XXXXXXX, ALGR(KC_COMM), XXXXXXX, XXXXXXX, S(KC_EQL), S(KC_MINS), S(KC_COMM), S(KC_DOT), KC_BSLS, _______,
+        _______, XXXXXXX, XXXXXXX, ALGR(KC_COMM), KC_F20, XXXXXXX, S(KC_EQL), S(KC_MINS), S(KC_COMM), S(KC_DOT), KC_BSLS, _______,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, MO(NUM_MOUSE), MO(CONTROL), _______, _______, _______
         //-----------------------------------------------------------------------------------------------------------------||
@@ -147,9 +154,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         _______, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_F4), LCG(KC_T), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, XXXXXXX, LCG(KC_D), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_LEFT), G(KC_TAB), XXXXXXX, LCG(KC_RGHT), XXXXXXX, _______,
+        _______, XXXXXXX, XXXXXXX, LCG(KC_D), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, LCG(KC_LEFT), G(KC_TAB), G(KC_TAB), LCG(KC_RGHT), XXXXXXX, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, XXXXXXX, LSG(KC_S), XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, A(KC_TAB),
+        _______, XXXXXXX, LSG(KC_S), XXXXXXX, G(KC_V), XXXXXXX, LCG(KC_EQL), LCG(KC_MINS), XXXXXXX, XXXXXXX, XXXXXXX, A(KC_TAB),
         //-----------------------------------------------------------------------------------------------------------------||
         _______, G(KC_SPC), _______, _______, LCG(KC_TAB), KC_LALT
         //-----------------------------------------------------------------------------------------------------------------||
@@ -157,11 +164,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [FNK_NPAD] = LAYOUT_split_3x6_3_ex2(
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F1, KC_F2, KC_F3, KC_F4, XXXXXXX, XXXXXXX, KC_NUM, KC_PSLS, KC_P7, KC_P8, KC_P9, KC_P0, _______,
+        _______, KC_F1, KC_F2, KC_F3, KC_F4, KC_INS, XXXXXXX, KC_NUM, KC_PPLS, KC_P7, KC_P8, KC_P9, KC_P0, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F5, KC_F6, KC_F7, KC_F8, XXXXXXX, XXXXXXX, XXXXXXX, KC_PMNS, KC_P4, KC_P5, KC_P6, KC_COMM, _______,
+        _______, KC_F5, KC_F6, KC_F7, KC_F8, KC_DEL, XXXXXXX, XXXXXXX, KC_PMNS, KC_P4, KC_P5, KC_P6, KC_PDOT, _______,
         //-----------------------------------------------------------------------------------------------------------------||
-        _______, KC_F9, KC_F10, KC_F11, KC_F12, XXXXXXX, KC_PPLS, KC_P1, KC_P2, KC_P3, KC_PDOT, _______,
+        _______, KC_F9, KC_F10, KC_F11, KC_F12, XXXXXXX, KC_PEQL, KC_P1, KC_P2, KC_P3, KC_PSLS, _______,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, _______, _______, _______, _______, _______
         //-----------------------------------------------------------------------------------------------------------------||
@@ -173,7 +180,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
         //-----------------------------------------------------------------------------------------------------------------||
         XXXXXXX, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, RM_SPDU, XXXXXXX, XXXXXXX, XXXXXXX, KC_BRID, KC_BRIU, XXXXXXX, XXXXXXX, XXXXXXX,
         //-----------------------------------------------------------------------------------------------------------------||
-        XXXXXXX, RM_PREV, RM_HUED, RM_SATD, RM_VALD, RM_SPDD, XXXXXXX, KC_SLEP, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+        XXXXXXX, RM_PREV, RM_HUED, RM_SATD, RM_VALD, RM_SPDD, XXXXXXX, KC_WAKE, KC_SLEP, XXXXXXX, XXXXXXX, XXXXXXX,
         //-----------------------------------------------------------------------------------------------------------------||
         _______, _______, _______, _______, _______, _______
         //-----------------------------------------------------------------------------------------------------------------||
@@ -363,12 +370,15 @@ td_state_t cur_dance(tap_dance_state_t *state) {
         return TD_UNKNOWN;
 }
 
-static td_tap_t gui_tap_state = {.is_press_action = true, .state = TD_NONE};
+static gui_td_t gui_td_left  = {.state = TD_NONE, .triple_hold_layer = SIMBOLS};
+static gui_td_t gui_td_right = {.state = TD_NONE, .triple_hold_layer = NUM_MOUSE};
 
 // Tapdance send key
 void gui_finished(tap_dance_state_t *state, void *user_data) {
-    gui_tap_state.state = cur_dance(state);
-    switch (gui_tap_state.state) {
+    gui_td_t *td = (gui_td_t *)user_data;
+    td->state    = cur_dance(state);
+
+    switch (td->state) {
         case TD_SINGLE_TAP:
             switch (detected_host_os()) {
                 case OS_WINDOWS:
@@ -398,7 +408,7 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
             register_mods(MOD_LGUI);
             break;
         case TD_TRIPLE_HOLD:
-            layer_on(FNK_NPAD);
+            layer_on(td->triple_hold_layer);
             break;
         default:
             break;
@@ -407,7 +417,9 @@ void gui_finished(tap_dance_state_t *state, void *user_data) {
 
 // Tapdance reset key
 void gui_reset(tap_dance_state_t *state, void *user_data) {
-    switch (gui_tap_state.state) {
+    gui_td_t *td = (gui_td_t *)user_data;
+
+    switch (td->state) {
         case TD_SINGLE_TAP:
             break;
         case TD_SINGLE_HOLD:
@@ -428,20 +440,23 @@ void gui_reset(tap_dance_state_t *state, void *user_data) {
             unregister_mods(MOD_LGUI);
             break;
         case TD_TRIPLE_HOLD:
-            layer_off(FNK_NPAD);
+            layer_off(td->triple_hold_layer);
             break;
         default:
             break;
     }
-    gui_tap_state.state = TD_NONE;
+    td->state = TD_NONE;
 }
 
-tap_dance_action_t tap_dance_actions[] = {[G_MO] = ACTION_TAP_DANCE_FN_ADVANCED(NULL, gui_finished, gui_reset)};
+tap_dance_action_t tap_dance_actions[] = {
+    [G_MO_L] = {.fn = {NULL, gui_finished, gui_reset, NULL}, .user_data = (void *)&gui_td_left},
+    [G_MO_R] = {.fn = {NULL, gui_finished, gui_reset, NULL}, .user_data = (void *)&gui_td_right},
+};
 
 // Set a long-ish tapping term for tap-dance keys
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case TD(G_MO):
+        case TD(G_MO_L) | TD(G_MO_R):
             return TAPPING_TERM - 90;
         case LT(SIMBOLS, KC_ENT):
             return TAPPING_TERM - 90;
